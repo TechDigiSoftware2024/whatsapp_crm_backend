@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from config import get_settings
 from routers import (
     ai,
+    analytics,
     automations,
     billing,
     flows,
@@ -66,6 +67,7 @@ app.include_router(whatsapp.router)
 app.include_router(automations.router)
 app.include_router(flows.router)
 app.include_router(ai.router)
+app.include_router(analytics.router)
 app.include_router(billing.router)
 app.include_router(message_quota.router)
 app.include_router(user_messages.router)
