@@ -6,7 +6,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Optional
 
-from supabase import Client
+from services.pg import PgClient as Client
 
 logger = logging.getLogger(__name__)
 

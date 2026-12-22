@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from supabase import Client
+from services.pg import PgClient as Client
 
 from services.supabase_client import count_outbound_messages
 

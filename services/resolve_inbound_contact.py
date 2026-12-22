@@ -6,7 +6,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from supabase import Client
+from services.pg import PgClient as Client
 
 from services.phone_utils import normalize_phone, phones_match
 

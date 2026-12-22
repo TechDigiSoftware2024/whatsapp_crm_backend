@@ -6,7 +6,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Optional
 
-from supabase import Client
+from services.pg import PgClient as Client
 
 USD_TO_INR = 83.5
 PAGE_SIZE = 1000

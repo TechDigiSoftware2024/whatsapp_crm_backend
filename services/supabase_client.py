@@ -1,43 +1,29 @@
-"""Supabase client helpers (service-role admin & user-scoped)."""
+"""Database client helpers.
+
+The module keeps its historical name so routers can keep importing
+`supabase_admin`, but it now returns a Postgres client (see services/pg.py)
+connected through DATABASE_URL.
+"""
 
 from __future__ import annotations
 
 from typing import Optional
-from supabase import Client, create_client
 
-from config import get_settings
-
-_admin_client: Optional[Client] = None
+from services.pg import PgClient, get_admin_client
 
 
-def supabase_admin() -> Client:
-    """Lazy-initialized service-role Supabase client (bypasses RLS)."""
-    global _admin_client
-    if _admin_client is None:
-        settings = get_settings()
-        if not settings.supabase_url or not settings.supabase_service_role_key:
-            raise RuntimeError(
-                "Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY"
-            )
-        _admin_client = create_client(
-            settings.supabase_url,
-            settings.supabase_service_role_key,
-        )
-    return _admin_client
+def supabase_admin() -> PgClient:
+    """Unscoped database client (server-side only, bypasses per-user scoping)."""
+    return get_admin_client()
 
 
-def supabase_for_token(access_token: str) -> Client:
-    """Create a user-scoped Supabase client with the caller's JWT for RLS."""
-    settings = get_settings()
-    if not settings.supabase_url or not settings.supabase_anon_key:
-        raise RuntimeError("Missing SUPABASE_URL or SUPABASE_ANON_KEY")
-    client = create_client(settings.supabase_url, settings.supabase_anon_key)
-    client.postgrest.auth(access_token)
-    return client
+def scoped_client(user_id: str) -> PgClient:
+    """Client limited to rows owned by `user_id` (replaces Supabase RLS)."""
+    return PgClient(scope_user_id=user_id)
 
 
 def count_outbound_messages(
-    admin: Client,
+    admin: PgClient,
     user_id: str,
     since_iso: Optional[str] = None,
 ) -> int:
@@ -65,7 +51,7 @@ def count_outbound_messages(
 
 
 def count_all_outbound_messages(
-    admin: Client,
+    admin: PgClient,
     since_iso: Optional[str] = None,
 ) -> int:
     """Count all agent messages across all admin users."""

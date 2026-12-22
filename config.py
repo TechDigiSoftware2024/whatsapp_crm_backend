@@ -8,30 +8,18 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-# Load server/.env first, then fallback to repo-root .env.local so existing
-# Next.js env vars (NEXT_PUBLIC_SUPABASE_URL, etc.) work seamlessly.
 _SERVER_DIR = Path(__file__).resolve().parent
-_ROOT_DIR = _SERVER_DIR.parent
 load_dotenv(_SERVER_DIR / ".env", override=False)
-load_dotenv(_ROOT_DIR / ".env.local", override=False)
-load_dotenv(_ROOT_DIR / ".env", override=False)
 
 
 class Settings:
     def __init__(self) -> None:
-        self.supabase_url: str = (
-            os.getenv("SUPABASE_URL")
-            or os.getenv("NEXT_PUBLIC_SUPABASE_URL")
-            or ""
-        ).strip()
-        self.supabase_anon_key: str = (
-            os.getenv("SUPABASE_ANON_KEY")
-            or os.getenv("NEXT_PUBLIC_SUPABASE_ANON_KEY")
-            or ""
-        ).strip()
-        self.supabase_service_role_key: str = (
-            os.getenv("SUPABASE_SERVICE_ROLE_KEY") or ""
-        ).strip()
+        self.database_url: str = (os.getenv("DATABASE_URL") or "").strip()
+        self.jwt_secret: str = (os.getenv("JWT_SECRET") or "").strip()
+        try:
+            self.jwt_expires_minutes: int = int(os.getenv("JWT_EXPIRES_MINUTES") or "10080")
+        except ValueError:
+            self.jwt_expires_minutes = 10080
         self.encryption_key: str = (os.getenv("ENCRYPTION_KEY") or "").strip()
         self.meta_app_secret: str = (os.getenv("META_APP_SECRET") or "").strip()
         self.meta_app_id: str = (os.getenv("META_APP_ID") or "").strip()

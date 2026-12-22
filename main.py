@@ -10,10 +10,14 @@ from config import get_settings
 from routers import (
     ai,
     analytics,
+    auth,
     automations,
     billing,
+    db,
     flows,
     message_quota,
+    realtime,
+    storage,
     super_admin,
     uploads,
     user_messages,
@@ -63,6 +67,10 @@ async def health():
     return {"status": "ok", "service": "techdigi-wcrm-api"}
 
 
+app.include_router(auth.router)
+app.include_router(db.router)
+app.include_router(realtime.router)
+app.include_router(storage.router)
 app.include_router(whatsapp.router)
 app.include_router(automations.router)
 app.include_router(flows.router)
